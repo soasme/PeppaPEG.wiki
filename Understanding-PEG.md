@@ -1,4 +1,4 @@
-## Python Parser
+## Python PEG Parser
 
 The proposal of shifting from Python old LL parser to PEG parser is published as [PEP-0617](https://www.python.org/dev/peps/pep-0617/). Guido's [PEG Parsers](https://medium.com/@gvanrossum_83706/peg-parsers-7ed72462f97c) series is helpful for understanding the shifting.
 
@@ -10,3 +10,8 @@ The Python Parser C source code ([cpython/Parser/parser.c](https://raw.githubuse
   1. If the parser is tainted with an error during the middle of any parsing step, fail fast and return no AST node.
   2. For sub-expressions in the PEG expression, attempts to get all of the corresponding AST nodes.
   3. Return a new AST node by wrapping all the gathered AST nodes.
+
+Python PEG Parser v/s Peppa PEG:
+
+* Peppa PEG does not have a utility similar to "pegen" for producing "C" code. Peppa PEG produces a runtime `P4_Grammar` object that holds all grammar rules. The main consideration here is Peppa PEG wants to be a generic PEG parser without an extra C codegen step. The downside is Peppa PEG needs to bootstrap a PEG Parser before parsing.
+* Peppa PEG produces a Parse Tree (CST), not AST. This gives the user power to traverse/manipulate the tree. On the other hand, It makes sense for Python PEG Parser to skip CST step for a performance reason.
