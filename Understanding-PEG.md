@@ -1,3 +1,9 @@
+## The Principles of Peppa PEG
+
+* Fast. The parser should parse a given input very fast. When starting implementing Peppa PEG, I chose C because it's the fastest comparing to other languages.
+* Least Surprise. The PEG grammar is designed with considering of not looking "odd" and self-explanatory.
+* Human-Readable Errors. The parser should generate meaningful errors and help both language designers and users quickly identifying the root cause.
+
 ## Understanding Cutting Point
 
 The concept of "cut" should be familiar by whom writes code in [Prolog Programming Language](https://en.wikipedia.org/wiki/Cut_(logic_programming)). This is not a "conventional" PEG feature but has been extended through
