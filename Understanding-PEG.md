@@ -1,4 +1,4 @@
-## Peppa PEG PEG Introduction
+## Peppa PEG Introduction
 
 Writing a parser is a lot of fun, especially writing a [PEG](https://en.wikipedia.org/wiki/Parsing_expression_grammar) parser in ANSI C, e.g. [Peppa PEG](https://github.com/soasme/PeppaPEG). In case you are unfamiliar with parsing at all, this is a [good introduction post](https://tomassetti.me/guide-parsing-algorithms-terminology/).
 
