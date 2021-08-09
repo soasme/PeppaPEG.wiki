@@ -5,6 +5,7 @@ some papers, such as [Cut points in PEG, Extended Abstract](http://citeseerx.ist
 
 A cutting point is meaningful when among the sequence, as you will most likely see rules like `array = "[" @cut arr_elem "]";`.
 It's especially useful when multiple sequences are in an ordered choice, such as `value = "[" @cut arr_elem "]" / "{" @cut obj_elem "}" / num;`.
+More often, we break big rules into some small rules, such as `array = "[" @cut arr_elem "]";`, `object = "{" @cut obj_elem "}"`, and `value = array / object / num`. In this case, `@cut` still commits to the choice alternative when failure occurs.
 A cutting point as a standalone rule is meaningless, as you won't see a PEG rule like `rule = @cut;`; it's a syntactically valid rule although Peppa PEG will refuse to apply it.
 
 Internally, expression `@cut` always succeeds and updates a local state, e.g. set `frame->cut = true`.
