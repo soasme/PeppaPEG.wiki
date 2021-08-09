@@ -1,3 +1,7 @@
+## Peppa PEG PEG Introduction
+
+Writing a parser is a lot of fun, especially writing a [PEG](https://en.wikipedia.org/wiki/Parsing_expression_grammar) parser in ANSI C, e.g. [Peppa PEG](https://github.com/soasme/PeppaPEG). In case you are unfamiliar with parsing at all, this is a [good introduction post](https://tomassetti.me/guide-parsing-algorithms-terminology/).
+
 ## The Principles of Peppa PEG
 
 * Fast. The parser should parse a given input very fast. When starting implementing Peppa PEG, I chose C because it's the fastest comparing to other languages.
@@ -37,6 +41,7 @@ The Python Parser C source code ([cpython/Parser/parser.c](https://raw.githubuse
 
 ## Use Case of Peppa PEG
 
-* Develop a Lint tool.
-* Static analysis.
-* Write a DSL. It can even work on embedded devices.
+* Develop a code linter.
+* Develop a static analysis tool.
+* Write a parser for once and expose the functions in many languages through ABI.
+* Write a DSL. It can even work on tiny embedded devices since Peppa PEG is in ANSI C (C89).
