@@ -1,4 +1,19 @@
-## Python PEG Parser
+## Understanding Cutting Point
+
+The concept of "cut" should be familiar by whom writes code in [Prolog Programming Language](https://en.wikipedia.org/wiki/Cut_(logic_programming)). This is not a "conventional" PEG feature but has been extended through
+some papers, such as [Cut points in PEG, Extended Abstract](http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.661.4168&rep=rep1&type=pdf) (Frankly speaking, I tried but never fully understood those mathematical symbols). It also exists in [Python PEG Parser](https://www.python.org/dev/peps/pep-0617/#id9). You can see some discussions in the [wild](https://news.ycombinator.com/item?id=20502032). I also like the discussion in [this issue](https://github.com/we-like-parsers/pegen_experiments/issues/49).
+
+A cutting point is meaningful when among the sequence, as you will most likely see rules like `array = "[" @cut arr_elem "]";`.
+It's especially useful when multiple sequences are in an ordered choice, such as `value = "[" @cut arr_elem "]" / "{" @cut obj_elem "}" / num;`.
+A cutting point as a standalone rule is meaningless, as you won't see a PEG rule like `rule = @cut;`; it's a syntactically valid rule although Peppa PEG will refuse to apply it.
+
+Internally, expression `@cut` always succeeds and updates a local state, e.g. set `frame->cut = true`.
+The scope of `@cut` is limited to only one single frame in the stack, e.g. the "parent" sequence where `@cut` resides. 
+
+An error will propagate to the top and crash the whole parse when a failure frame with cut tripped is popped from the stack.
+A special case is made when `@cut` meets negative. Say expression `!("[" @cut arr_elem "]")`, when a CutError is raised, we know the lookahead match is definitely failed, so it will recover the error propagation.
+
+## Python PEG Parser v/s Peppa PEG
 
 The proposal of shifting from Python old LL parser to PEG parser is published as [PEP-0617](https://www.python.org/dev/peps/pep-0617/). Guido's [PEG Parsers](https://medium.com/@gvanrossum_83706/peg-parsers-7ed72462f97c) series is helpful for understanding the shifting.
 
@@ -10,8 +25,5 @@ The Python Parser C source code ([cpython/Parser/parser.c](https://raw.githubuse
   1. If the parser is tainted with an error during the middle of any parsing step, fail fast and return no AST node.
   2. For sub-expressions in the PEG expression, attempts to get all of the corresponding AST nodes.
   3. Return a new AST node by wrapping all the gathered AST nodes.
-
-Python PEG Parser v/s Peppa PEG:
-
 * Peppa PEG does not have a utility similar to "pegen" for producing "C" code. Peppa PEG produces a runtime `P4_Grammar` object that holds all grammar rules. The main consideration here is Peppa PEG wants to be a generic PEG parser without an extra C codegen step. The downside is Peppa PEG needs to bootstrap a PEG Parser before parsing.
 * Peppa PEG produces a Parse Tree (CST), not AST. This gives the user power to traverse/manipulate the tree. On the other hand, It makes sense for Python PEG Parser to skip CST step for a performance reason.
