@@ -34,3 +34,9 @@ The Python Parser C source code ([cpython/Parser/parser.c](https://raw.githubuse
   3. Return a new AST node by wrapping all the gathered AST nodes.
 * Peppa PEG does not have a utility similar to "pegen" for producing "C" code. Peppa PEG produces a runtime `P4_Grammar` object that holds all grammar rules. The main consideration here is Peppa PEG wants to be a generic PEG parser without an extra C codegen step. The downside is Peppa PEG needs to bootstrap a PEG Parser before parsing.
 * Peppa PEG produces a Parse Tree (CST), not AST. This gives the user power to traverse/manipulate the tree. On the other hand, It makes sense for Python PEG Parser to skip CST step for a performance reason.
+
+## Use Case of Peppa PEG
+
+* Develop a Lint tool.
+* Static analysis.
+* Write a DSL. It can even work on embedded devices.
