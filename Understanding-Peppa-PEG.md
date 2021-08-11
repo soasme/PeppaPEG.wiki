@@ -66,10 +66,10 @@ Here is a table of the feature mappings:
 | -------- | -------------- | --------------- |
 | Insert whitespace to repeat/sequence rules | WHITESPACE     | @spaced @lifted |
 | Insert comment to repeat/sequence rules | COMMENT        | @spaced @lifted |
-| Insert more rules to repeat/sequence | 🙅             | @spaced |
+| Insert a rule to repeat/sequence while keeping the node | 🙅             | @spaced |
 | Lift the node from parse tree | Silent         | @lifted         |
 | Don't insert @spaced rules to repeat/sequence. Don't generate children nodes. | Atomic         | @tight @squashed |
-| Don't insert @spaced rules to repeat/sequence. Generate children nodes. | Compound Atomic | @tight         |
+| Don't insert @spaced rules to repeat/sequence. | Compound Atomic | @tight         |
 | Stop the effect of @squashed inherit from parent rule. | Non Atomic     | @scoped         |
 | Generate node but don't generate children nodes. | 🙅‍♀️ | @squashed |
 | ... | 🙅 🙅‍♀️ | ... |
