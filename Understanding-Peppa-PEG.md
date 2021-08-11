@@ -1,6 +1,6 @@
 ## Peppa PEG Introduction
 
-Writing a parser is a lot of fun, especially writing a [PEG](https://en.wikipedia.org/wiki/Parsing_expression_grammar) parser in ANSI C, e.g. [Peppa PEG](https://github.com/soasme/PeppaPEG). In case you are unfamiliar with parsing at all, this is a [good introduction post](https://tomassetti.me/guide-parsing-algorithms-terminology/).
+Writing a parser is a lot of fun, especially writing a [PEG](https://en.wikipedia.org/wiki/Parsing_expression_grammar) parser in ANSI C, e.g. [Peppa PEG](https://github.com/soasme/PeppaPEG). In case you are unfamiliar with parsing at all, this is a [good introduction post](https://tomassetti.me/guide-parsing-algorithms-terminology/). PEG is a unique parsing algorithm that was [invented](https://bford.info/pub/lang/peg/) relatively late until 2004. Here are some more information hosted by Bryan: [link](https://bford.info/packrat/).
 
 ## The Principles of Peppa PEG
 
