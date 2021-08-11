@@ -34,10 +34,47 @@ The Python Parser C source code ([cpython/Parser/parser.c](https://raw.githubuse
 
 * An embedded tool in Python repo called "pegen" produces C source code for Python Parser. See [pegen](https://github.com/python/cpython/tree/main/Tools/peg_generator). Peppa PEG does not have a utility similar to "pegen" for producing "C" code. Peppa PEG produces a runtime `P4_Grammar` object that holds all grammar rules. The main consideration here is Peppa PEG wants to be a generic PEG parser without an extra C codegen step. The downside is Peppa PEG needs to bootstrap a PEG Parser before parsing.
 * Python Parser C code does not include tokenizing process. This is why you don't see some definitions like `NAME`, `INDENT` in the Python Grammar file. I think it's for a historical reason - the old tokenizing code is mature and has no need to be replaced. See [Tokens](https://github.com/python/cpython/blob/main/Parser/token.c), [Tokenizer](https://github.com/python/cpython/blob/main/Parser/tokenizer.c), 
-* Despite the large file size (>1MB), the code isn't hard to read. Each function is for matching a PEG expression and has a similar logic:
+* Despite the large file size (>1MB), the code isn't hard to read (Actually, I didn't understand how to implement "cut" correctly until read through Python PEG Parser code). Each function is for matching a PEG expression and has a similar logic:
   1. If the parser is tainted with an error during the middle of any parsing step, fail fast and return no AST node (Same in Peppa PEG).
   2. For sub-expressions in the PEG expression, attempts to get all of the corresponding AST nodes (Same in Peppa PEG).
   3. Return a new AST node by wrapping all the gathered AST nodes. Peppa PEG produces a Parse Tree (CST), not AST. This gives the user power to traverse/manipulate the tree. On the other hand, It makes sense for Python PEG Parser to skip the CST step for a performance reason.
+
+## Pest.rs' Modifiers v/s Peppa PEG Flags
+
+Look at the [pest](https://pest.rs/book/grammars/syntax.html) syntax, you'll find some extraordinary rule modifiers:
+
+* `WHITESPACE` and `COMMENT`.
+* `silent = _{ ... }`
+* `atomic = @{ ... }`
+* `compound_atomic = ${ ... }`
+* `non_atomic = !{ ... }`
+
+Peppa PEG is inspired from these pest features and offers similar features but with a different taste: @squashed, @lifted, @spaced, @tight, @scoped, @nonterminal.
+
+Let's look at each one of them.
+
+* Having special names like `WHITESPACE` or `COMMENT` is nice. Pest gives these two names some implicit meanings. But what if a user want to define a 3rd, 4th spacing rules? Peppa PEG prefers doing things explicitly. If we want a rule to be spacing rule, just write it as `@spaced rule1 = ...;`. This allows as many spacing rules as user wants.
+* I feel `silent` isn't a good name as it may confuse people with "ignoring match errors silently". Peppa PEG replaces it to "@lifted", which means the node will be "lifted" from the parsed tree when the rule matches the input.
+* The names `atomic`/`non_atomic` v/s `compound_atomic` are even more confusing as you can't simply guess the meaning from the name. Again, Peppa PEG replaces the names based on the effects on the parse tree.
+  * `@tight` - `@spaced` rules are not inserted between sequence & repeat rules. Both `atomic` and `compound_atomic` have this effect.
+  * `@squashed` - all of the children nodes are squashed, leaving the parent node left only. This feature applies to the node's all descents, including children, grand-children, etc. Pest `atomic` has this effect.
+  * `@scoped` - regardless of all the effects inherited from "parent" rules, this flag creates a unique scope from the parse. This feature is especially helpful when most of node descendent are squashed while leaving some, such as parsing Python f-string: `f"ignore {a_node_is_created} ignore"`.
+
+Here is a table of the feature mappings:
+
+| Function | Pest Modifiers | Peppa Peg Flags |
+| -------- | -------------- | --------------- |
+| Insert whitespace to repeat/sequence rules | WHITESPACE     | @spaced @lifted |
+| Insert comment to repeat/sequence rules | COMMENT        | @spaced @lifted |
+| Insert more rules to repeat/sequence | 🙅             | @spaced |
+| Lift the node from parse tree | Silent         | @lifted         |
+| Don't insert @spaced rules to repeat/sequence. Don't generate children nodes. | Atomic         | @tight @squashed |
+| Don't insert @spaced rules to repeat/sequence. Generate children nodes. | Compound Atomic | @tight         |
+| Stop the effect of @squashed inherit from parent rule. | Non Atomic     | @scoped         |
+| Generate node but don't generate children nodes. | 🙅‍♀️ | @squashed |
+| ... | 🙅 🙅‍♀️ | ... |
+
+Since Peppa PEG has brought orthogonality into the tree modification, it can cover even more cases where Pest can't do.
 
 ## Use Case of Peppa PEG
 
