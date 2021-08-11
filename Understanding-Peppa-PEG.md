@@ -7,6 +7,14 @@ Writing a parser is a lot of fun, especially writing a [PEG](https://en.wikipedi
 * Fast. The parser should parse a given input very fast. When starting implementing Peppa PEG, I chose C because it's the fastest comparing to other languages.
 * Least Surprise. The PEG grammar is designed with considering of not looking "odd" and self-explanatory.
 * Human-Readable Errors. The parser should generate meaningful errors and help both language designers and users quickly identifying the root cause.
+* Portability. Write once and run it where. Most modern languages support C bindings. Besides, Peppa PEG can even be compiled and run on embedded devices since it's written in ANSI C (C89).
+
+## Use Case of Peppa PEG
+
+* Develop a code linter.
+* Develop a static analysis tool.
+* Write a parser for once and expose the functions in many languages through ABI.
+* Write a DSL.
 
 ## Understanding Cutting Point
 
@@ -75,10 +83,3 @@ Here is a table of the feature mappings:
 | ... | 🙅 🙅‍♀️ | ... |
 
 Since Peppa PEG has brought orthogonality into the tree modification, it can cover even more cases where Pest can't do.
-
-## Use Case of Peppa PEG
-
-* Develop a code linter.
-* Develop a static analysis tool.
-* Write a parser for once and expose the functions in many languages through ABI.
-* Write a DSL. It can even work on tiny embedded devices since Peppa PEG is in ANSI C (C89).
