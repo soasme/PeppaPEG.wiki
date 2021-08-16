@@ -35,6 +35,10 @@ The scope of `@cut` is limited to only one single frame in the stack, e.g. the "
 An error will propagate to the top and crash the whole parse when a failure frame with cut tripped is popped from the stack.
 A special case is made when `@cut` meets negative. Say expression `!("[" @cut arr_elem "]")`, when a CutError is raised, we know the lookahead match is definitely failed, so it will recover the error propagation.
 
+## Peg/Leg v/s Peppa PEG
+
+[peg/leg](https://piumarta.com/software/peg/) was developed in old days. Its use case is to read a mixed input from PEG + C code, then produces a C file. Unlike peg/leg, Peppa PEG produces a runtime `P4_Grammar` object that holds all grammar rules. The main consideration here is Peppa PEG wants to be a generic PEG parser without an extra C codegen step.
+
 ## Python PEG Parser v/s Peppa PEG
 
 I like Python PEG Parser code. The code is easy to understand and maintain. It's helpful to compare Python PEG Parser v/s Peppa PEG a little bit.
