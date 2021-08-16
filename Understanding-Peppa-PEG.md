@@ -2,9 +2,12 @@
 
 Writing a parser is a lot of fun, especially writing a [PEG](https://en.wikipedia.org/wiki/Parsing_expression_grammar) parser in ANSI C, e.g. [Peppa PEG](https://github.com/soasme/PeppaPEG). In case you are unfamiliar with parsing at all, this is a [good introduction post](https://tomassetti.me/guide-parsing-algorithms-terminology/). PEG is a unique parsing algorithm that was [invented](https://bford.info/pub/lang/peg/) relatively late until 2004. Here are some more information hosted by Bryan: [link](https://bford.info/packrat/).
 
+Unlike old parsing techniques such as lex/yacc, PEG parsers usually don't separate lexing and parsing. All are complete in one scan. PEG can be seen as a more advanced dialect of EBNF.
+
+PEG parsers, if not cached, will be out-performed because of unlimited backtracking. Some PEG parsers introduces a so-called Packrat caching mechanism to boot the performance, e.g, holding a big table in memory for faster lookup of (rule, position) => parse_result. This can enable PEG parsers run in O(length-of-text) time.
+
 ## The Principles of Peppa PEG
 
-* Fast. The parser should parse a given input very fast. When starting implementing Peppa PEG, I chose C because it's the fastest comparing to other languages.
 * Least Surprise. The PEG grammar is designed with considering of not looking "odd" and self-explanatory.
 * Human-Readable Errors. The parser should generate meaningful errors and help both language designers and users quickly identifying the root cause.
 * Portability. Write once and run it where. Most modern languages support C bindings. Besides, Peppa PEG can even be compiled and run on embedded devices since it's written in ANSI C (C89).
