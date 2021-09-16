@@ -15,8 +15,9 @@ PEG parsers, if not cached, will be out-performed because of unlimited backtrack
 ## Use Case of Peppa PEG
 
 * Develop a code linter.
+* Develop a code highlighter.
 * Develop a static analysis tool.
-* Write a parser for once and expose the functions in many languages through ABI.
+* Test new grammars.
 * Write a DSL.
 
 ## Understanding Cutting Point
@@ -34,6 +35,32 @@ The scope of `@cut` is limited to only one single frame in the stack, e.g. the "
 
 An error will propagate to the top and crash the whole parse when a failure frame with cut tripped is popped from the stack.
 A special case is made when `@cut` meets negative. Say expression `!("[" @cut arr_elem "]")`, when a CutError is raised, we know the lookahead match is definitely failed, so it will recover the error propagation.
+
+## Understanding Left Recursion
+
+Consider rule `S = S a / a`. Although it's syntactically correct, the parser will trap in an endless recursion calls - Parsing S requires parsing S' first, then parsing S' requires parsing S'' first. There will be no stack address left for function calls.
+
+Nonetheless, this is pretty common way in BNF form. Actually, it's recommended to be used by any CFG grammar.
+
+I think introducing left recursion into PEG would benefit end users.
+
+In Peppa PEG, such a rule is written as `S = lhs | S rhs`. [Parsing algorithm](https://github.com/soasme/PeppaPEG/blob/v1.16.0/peppa.c#L2242-L2318) can be described as:
+
+1. Parse lhs_node. If failed, S is failed.
+2. Keep parsing:
+   1. If EOF, stop parsing.
+   2. Parse rhs_node. If not matching, stop parsing.
+   3. Create a node assembling lhs_node and rhs_node.
+   4. The new node becomes lhs_node.
+3. Return lhs_node.
+
+This implementation is in essence identical to `S = lhs rhs*` except it produces a different shape of AST.
+
+There are some attempts in academic introducing full left recursion support (both direct & indirect) by growing seeds.
+The algorithm is way complex than the above proposed one.
+I think the left recursion in Peppa PEG, although not covering indirect left recursion, is good enough for 90% of use cases.
+
+It's simple and high performant.
 
 ## Peg/Leg v/s Peppa PEG
 
