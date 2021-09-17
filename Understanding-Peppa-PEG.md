@@ -62,6 +62,10 @@ I think the left recursion in Peppa PEG, although not covering indirect left rec
 
 It's simple and high performant.
 
+## Precedence Climbing
+
+Many programming languages have a deep precedence levels, say Java has twentyish. If we use left recursion and right recursion, the performance would be so bad. Instead, many parsers choose to implement precedence climbing. Here lists some useful links: [1](https://ycpcs.github.io/cs340-fall2018/lectures/lecture06.html), [2](https://www.oilshell.org/blog/2016/11/01.html), [3](https://eli.thegreenplace.net/2012/08/02/parsing-expressions-by-precedence-climbing).
+
 ## Peg/Leg v/s Peppa PEG
 
 [peg/leg](https://piumarta.com/software/peg/) was developed in old days. Its use case is to read a mixed input from PEG + C code, then produces a C file. Unlike peg/leg, Peppa PEG produces a runtime `P4_Grammar` object that holds all grammar rules. The main consideration here is Peppa PEG wants to be a generic PEG parser without an extra C codegen step.
